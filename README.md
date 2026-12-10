@@ -1,7 +1,7 @@
 # Календарь звонков
 
 
-[![hexlet-check](https://github.com/ganna42/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/ganna42/ai-for-developers-project-386/actions)
+[![hexlet-check](https://github.com/ganna42/ai-for-developers-project-386/actions/workflows/hexlet-check/badge.svg)](https://github.com/ganna42/ai-for-developers-project-386/actions)
 
 Разработайте совместно с ИИ сервис для бронирования календаря
 
@@ -10,20 +10,90 @@
 
 ## Стек
 
-- Разное
+| Слой | Технологии |
+|---|---|
+| Контракт API | TypeSpec → OpenAPI 3 (`packages/api-spec`) |
+| Клиент и схемы | Hey API: TypeScript SDK + Zod (`packages/api-client`) |
+| Бэкенд | Fastify 5 + TypeScript (`apps/server`) |
+| Фронтенд | Vite 8 + React 19 + Mantine 9 (`apps/web`) |
+| Тесты | Vitest |
+| Линтер | Oxlint |
+| Окружение и задачи | mise (Node, pnpm, hk, pitchfork) |
+| Git-хуки | hk |
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/ganna42/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
+mise install        # Node.js, pnpm, hk и pitchfork нужных версий
+mise run install    # pnpm install --frozen-lockfile
+mise run generate   # собрать OpenAPI-спеку и сгенерировать клиент
 ```
+
+## Запуск
+
+```bash
+mise run dev        # поднимает API и веб-приложение как daemons mise
+```
+
+- Веб-приложение: http://localhost:5173
+- API: http://localhost:3000, проверка — `curl http://localhost:3000/health`
+
+Управление dev-серверами:
+
+```bash
+mise daemons status
+mise daemons logs
+mise daemons stop
+```
+
+## Команды
+
+| Команда | Что делает |
+|---|---|
+| `mise run check` | Все проверки: генерация → lint → типы → тесты → build |
+| `mise run test` | Vitest в `apps/server` и `apps/web` |
+| `mise run lint` | Oxlint по репозиторию |
+| `mise run typecheck` | `tsc --noEmit` во всех пакетах |
+| `mise run build` | Production-сборка веб-приложения |
+| `mise run generate` | TypeSpec → OpenAPI → клиент и Zod-схемы |
+| `mise run fix` | Автоисправления hk |
+| `mise run hooks` | Переустановить Git-хуки |
+
+Те же действия доступны напрямую через `pnpm check`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm generate`.
+
+## Структура
+
+```
+packages/api-spec     TypeSpec-контракт (GET /health)
+packages/api-client   Сгенерированные SDK и Zod-схемы (src/generated не редактируется вручную)
+apps/server           Fastify API, ответ сверяется с контрактом в тесте
+apps/web              Vite + React + Mantine, использует SDK через прокси
+```
+
+## Git-хуки и коммиты
+
+Git-хуки настраивает [hk](https://hk.jdx.dev/), версия зафиксирована в `mise.toml`:
+
+- `pre-commit` — линтер;
+- `commit-msg` — проверка Conventional Commits;
+- `pre-push` — полный `pnpm check`.
+
+Коммиты пишутся в формате Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д.
+
+## Тесты
+
+- `apps/server/test/health.test.ts` — поднимает реальный сервер, запрашивает `GET /health` и валидирует ответ Zod-схемой из сгенерированного клиента.
+- `apps/web/test/app.test.tsx` — рендерит приложение в jsdom с замоканным `fetch` и проверяет заголовок и статус API.
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Веб-приложение. Проект для бронирования слотов в календаре.
+Владелец календаря всегда один. Он указывает доступные даты и время для звонков. Владелец календаря может просматривать список забронированных слотов. Владелец может создавать типы встреч с разной продолжительностью.
+Гость пользуется календарем без регистрации. Гость может бронировать слоты в доступное время в ближайшие 14 дней.
+Гость может выбрать дату и время, а также тип встречи. После выбора слот бронируется и становится недоступным для других пользователей.
+Данные хранятся в памяти процесса.
 
 ---
 
