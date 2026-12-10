@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.vite/
+tsp-output/
+.idea/
+*.tsbuildinfo
+.DS_Store

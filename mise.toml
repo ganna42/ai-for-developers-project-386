@@ -1,0 +1,66 @@
+[settings]
+experimental = true
+
+[tools]
+node = "26.14.0"
+pnpm = "12.28.0"
+hk = "2.16.0"
+pitchfork = "2.38.0"
+
+[daemons.server]
+run = "exec pnpm --filter @booking/server dev"
+port = 3000
+ready_port = 3000
+
+[daemons.web]
+run = "exec pnpm --filter @booking/web dev"
+port = 5173
+ready_port = 5173
+
+[daemon_groups]
+default = ["server", "web"]
+
+[hooks]
+enter = "hk install --mise"
+
+[tasks.install]
+description = "Install dependencies"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.hooks]
+description = "Install Git hooks with hk"
+run = "hk install --mise"
+
+[tasks.dev]
+description = "Start the API and web daemons"
+daemons = true
+run = "mise daemons urls"
+
+[tasks.generate]
+description = "Build the TypeSpec spec and generate the API client"
+run = "pnpm generate"
+
+[tasks.build]
+description = "Build the production bundle of the web app"
+run = "pnpm build"
+
+[tasks.lint]
+description = "Lint the sources"
+run = "pnpm lint"
+
+[tasks.fix]
+description = "Apply automatic fixes"
+run = "hk fix"
+
+[tasks.typecheck]
+description = "Type-check the workspace"
+run = "pnpm typecheck"
+
+[tasks.test]
+description = "Run tests"
+run = "pnpm test"
+
+[tasks.check]
+description = "Run all checks"
+depends = ["install"]
+run = "pnpm check"

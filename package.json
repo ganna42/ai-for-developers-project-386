@@ -1,0 +1,20 @@
+{
+  "name": "ai-for-developers-project-386",
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "spec": "pnpm --filter @booking/api-spec build",
+    "generate": "pnpm --filter @booking/api-spec build && pnpm --filter @booking/api-client generate",
+    "build": "pnpm --filter @booking/web build",
+    "lint": "oxlint .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "check": "pnpm generate && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "oxlint": "1.97.0"
+  }
+}

@@ -1,0 +1,39 @@
+/// Git hooks and CI checks for the booking service monorepo.
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+local checks = new Mapping<String, Step> {
+  ["lint"] {
+    check = "pnpm lint"
+  }
+  ["typecheck"] {
+    check = "pnpm typecheck"
+  }
+  ["test"] {
+    check = "pnpm test"
+  }
+}
+
+hooks {
+  ["check"] {
+    steps = checks
+  }
+  ["pre-commit"] {
+    steps {
+      ["lint"] = (checks["lint"])
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "pnpm check"
+      }
+    }
+  }
+}
