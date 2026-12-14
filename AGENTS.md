@@ -29,3 +29,17 @@
 - После изменения спеки выполнить `pnpm generate` и закоммитить изменения в `packages/api-client/src/generated`.
 - Зависимости ставятся только через pnpm из корня; lock-файл коммитится.
 - Новые пакеты добавляются в `apps/*` или `packages/*` и подхватываются workspace-конфигурацией.
+
+## Agent skills
+
+### Issue tracker
+
+Issues и спеки живут в GitHub Issues этого репозитория (`ganna42/ai-for-developers-project-386`), работа через `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Пять канонических ролей, строки совпадают с именами: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`; категории — `bug` / `enhancement`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Один bounded context: `GLOSSARY.md` и `docs/adr/` в корне. See `docs/agents/domain.md`.
