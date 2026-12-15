@@ -72,6 +72,8 @@ apps/server           Fastify API, ответ сверяется с контра
 apps/web              Vite + React + Mantine, использует SDK через прокси
 ```
 
+Внешнее поведение описано в `docs/specification.md`, словарь проекта — в `GLOSSARY.md`, принятые решения — в `docs/adr/`.
+
 ## Git-хуки и коммиты
 
 Git-хуки настраивает [hk](https://hk.jdx.dev/), версия зафиксирована в `mise.toml`:
