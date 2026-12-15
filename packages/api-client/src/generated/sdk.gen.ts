@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetHealthData, GetHealthResponses } from './types.gen';
+import type { BookingsCreateData, BookingsCreateErrors, BookingsCreateResponses, BookingsUpcomingData, BookingsUpcomingResponses, GetHealthData, GetHealthResponses, MeetingTypesCreateData, MeetingTypesCreateErrors, MeetingTypesCreateResponses, MeetingTypesListData, MeetingTypesListResponses, MeetingTypesReadData, MeetingTypesReadErrors, MeetingTypesReadResponses, MeetingTypesSlotsData, MeetingTypesSlotsErrors, MeetingTypesSlotsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,4 +18,30 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
+export const bookingsCreate = <ThrowOnError extends boolean = false>(options: Options<BookingsCreateData, ThrowOnError>): RequestResult<BookingsCreateResponses, BookingsCreateErrors, ThrowOnError> => (options.client ?? client).post<BookingsCreateResponses, BookingsCreateErrors, ThrowOnError>({
+    url: '/bookings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const bookingsUpcoming = <ThrowOnError extends boolean = false>(options?: Options<BookingsUpcomingData, ThrowOnError>): RequestResult<BookingsUpcomingResponses, unknown, ThrowOnError> => (options?.client ?? client).get<BookingsUpcomingResponses, unknown, ThrowOnError>({ url: '/bookings/upcoming', ...options });
+
 export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/health', ...options });
+
+export const meetingTypesList = <ThrowOnError extends boolean = false>(options?: Options<MeetingTypesListData, ThrowOnError>): RequestResult<MeetingTypesListResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MeetingTypesListResponses, unknown, ThrowOnError>({ url: '/meeting-types', ...options });
+
+export const meetingTypesCreate = <ThrowOnError extends boolean = false>(options: Options<MeetingTypesCreateData, ThrowOnError>): RequestResult<MeetingTypesCreateResponses, MeetingTypesCreateErrors, ThrowOnError> => (options.client ?? client).post<MeetingTypesCreateResponses, MeetingTypesCreateErrors, ThrowOnError>({
+    url: '/meeting-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const meetingTypesRead = <ThrowOnError extends boolean = false>(options: Options<MeetingTypesReadData, ThrowOnError>): RequestResult<MeetingTypesReadResponses, MeetingTypesReadErrors, ThrowOnError> => (options.client ?? client).get<MeetingTypesReadResponses, MeetingTypesReadErrors, ThrowOnError>({ url: '/meeting-types/{id}', ...options });
+
+export const meetingTypesSlots = <ThrowOnError extends boolean = false>(options: Options<MeetingTypesSlotsData, ThrowOnError>): RequestResult<MeetingTypesSlotsResponses, MeetingTypesSlotsErrors, ThrowOnError> => (options.client ?? client).get<MeetingTypesSlotsResponses, MeetingTypesSlotsErrors, ThrowOnError>({ url: '/meeting-types/{id}/slots', ...options });

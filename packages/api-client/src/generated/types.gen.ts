@@ -4,9 +4,114 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type Booking = {
+    id: string;
+    typeId: string;
+    start: string;
+    end: string;
+};
+
+export type ConflictError = {
+    code: 'meeting_type_id_taken' | 'slot_taken';
+    message: string;
+};
+
+export type CreateBookingRequest = {
+    typeId: string;
+    start: string;
+};
+
+export type CreateMeetingTypeRequest = {
+    id: string;
+    name: string;
+    description: string;
+    durationMinutes: number;
+};
+
 export type HealthResponse = {
     status: 'ok';
 };
+
+export type MeetingType = {
+    id: string;
+    name: string;
+    description: string;
+    durationMinutes: number;
+};
+
+export type NotFoundError = {
+    code: 'meeting_type_not_found';
+    message: string;
+};
+
+export type SlotDay = {
+    date: string;
+    starts: Array<string>;
+};
+
+export type SlotsResponse = {
+    days: Array<SlotDay>;
+};
+
+export type ValidationDetail = {
+    path: string;
+    message: string;
+};
+
+export type ValidationError = {
+    code: 'validation_failed';
+    message: string;
+    details: Array<ValidationDetail>;
+};
+
+export type BookingsCreateData = {
+    body: CreateBookingRequest;
+    path?: never;
+    query?: never;
+    url: '/bookings';
+};
+
+export type BookingsCreateErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: NotFoundError;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ConflictError;
+    /**
+     * Client error
+     */
+    422: ValidationError;
+};
+
+export type BookingsCreateError = BookingsCreateErrors[keyof BookingsCreateErrors];
+
+export type BookingsCreateResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type BookingsCreateResponse = BookingsCreateResponses[keyof BookingsCreateResponses];
+
+export type BookingsUpcomingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/bookings/upcoming';
+};
+
+export type BookingsUpcomingResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<Booking>;
+};
+
+export type BookingsUpcomingResponse = BookingsUpcomingResponses[keyof BookingsUpcomingResponses];
 
 export type GetHealthData = {
     body?: never;
@@ -23,3 +128,102 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type MeetingTypesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/meeting-types';
+};
+
+export type MeetingTypesListResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<MeetingType>;
+};
+
+export type MeetingTypesListResponse = MeetingTypesListResponses[keyof MeetingTypesListResponses];
+
+export type MeetingTypesCreateData = {
+    body: CreateMeetingTypeRequest;
+    path?: never;
+    query?: never;
+    url: '/meeting-types';
+};
+
+export type MeetingTypesCreateErrors = {
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ConflictError;
+    /**
+     * Client error
+     */
+    422: ValidationError;
+};
+
+export type MeetingTypesCreateError = MeetingTypesCreateErrors[keyof MeetingTypesCreateErrors];
+
+export type MeetingTypesCreateResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: MeetingType;
+};
+
+export type MeetingTypesCreateResponse = MeetingTypesCreateResponses[keyof MeetingTypesCreateResponses];
+
+export type MeetingTypesReadData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/meeting-types/{id}';
+};
+
+export type MeetingTypesReadErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: NotFoundError;
+};
+
+export type MeetingTypesReadError = MeetingTypesReadErrors[keyof MeetingTypesReadErrors];
+
+export type MeetingTypesReadResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: MeetingType;
+};
+
+export type MeetingTypesReadResponse = MeetingTypesReadResponses[keyof MeetingTypesReadResponses];
+
+export type MeetingTypesSlotsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/meeting-types/{id}/slots';
+};
+
+export type MeetingTypesSlotsErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: NotFoundError;
+};
+
+export type MeetingTypesSlotsError = MeetingTypesSlotsErrors[keyof MeetingTypesSlotsErrors];
+
+export type MeetingTypesSlotsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: SlotsResponse;
+};
+
+export type MeetingTypesSlotsResponse = MeetingTypesSlotsResponses[keyof MeetingTypesSlotsResponses];

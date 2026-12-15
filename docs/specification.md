@@ -63,7 +63,40 @@
 
 ## API
 
-Состав операций: список типов событий, создание типа, слоты по типу на 14 дней, создание брони, предстоящие брони владельца. Пути, методы, тела запросов и ответов фиксируются в TypeSpec-контракте на шаге контракта. Коды ошибок: `404` — неизвестный тип, `409` — дубликат `id` или занятое время, `422` — ошибки данных.
+Все пути идут от корня, без префикса. Моменты времени — ISO-8601 UTC (`…Z`), `date` — календарная дата в зоне владельца (`YYYY-MM-DD`). Ошибки — `{ code, message, details? }`, где `details` — массив `{ path, message }` и присутствует только при `422`.
+
+### `GET /meeting-types`
+
+`200` — массив `MeetingType` в порядке создания: `{ id, name, description, durationMinutes }`.
+
+### `POST /meeting-types`
+
+Тело: `{ id, name, description, durationMinutes }`.
+
+- `201` — созданный `MeetingType`.
+- `409` — `{ code: "meeting_type_id_taken", message }`.
+- `422` — `{ code: "validation_failed", message, details: [{ path, message }] }`.
+
+### `GET /meeting-types/{id}`
+
+`200` — `MeetingType`; `404` — `{ code: "meeting_type_not_found", message }`.
+
+### `GET /meeting-types/{id}/slots`
+
+`200` — `{ days: [{ date, starts: ["…Z"] }] }`: 14 дней начиная с сегодня, включая дни без стартов (`starts: []`); `404` — неизвестный тип.
+
+### `POST /bookings`
+
+Тело: `{ typeId, start }`.
+
+- `201` — `{ id, typeId, start, end }`, `id` — UUID, который генерирует сервер.
+- `404` — неизвестный `typeId`.
+- `409` — `{ code: "slot_taken", message }`.
+- `422` — ошибка данных: старт не по сетке, вне окна, в прошлом или за пределами рабочих часов.
+
+### `GET /bookings/upcoming`
+
+`200` — массив `Booking` только с `start >= now`, по возрастанию `start`.
 
 ## Тестирование
 

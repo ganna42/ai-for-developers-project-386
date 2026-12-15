@@ -66,7 +66,7 @@ mise daemons stop
 ## Структура
 
 ```
-packages/api-spec     TypeSpec-контракт (GET /health)
+packages/api-spec     TypeSpec-контракт API: health, типы событий, слоты, брони
 packages/api-client   Сгенерированные SDK и Zod-схемы (src/generated не редактируется вручную)
 apps/server           Fastify API, ответ сверяется с контрактом в тесте
 apps/web              Vite + React + Mantine, использует SDK через прокси

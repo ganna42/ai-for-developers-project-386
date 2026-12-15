@@ -2,11 +2,109 @@
 
 import * as z from 'zod';
 
+export const zBooking = z.object({
+    id: z.string(),
+    typeId: z.string(),
+    start: z.iso.datetime(),
+    end: z.iso.datetime()
+});
+
+export const zConflictError = z.object({
+    code: z.enum(['meeting_type_id_taken', 'slot_taken']),
+    message: z.string()
+});
+
+export const zCreateBookingRequest = z.object({
+    typeId: z.string(),
+    start: z.iso.datetime()
+});
+
+export const zCreateMeetingTypeRequest = z.object({
+    id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+    name: z.string().min(1),
+    description: z.string().min(1),
+    durationMinutes: z.int().gte(1).lte(480)
+});
+
 export const zHealthResponse = z.object({
     status: z.enum(['ok'])
 });
+
+export const zMeetingType = z.object({
+    id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+    name: z.string().min(1),
+    description: z.string().min(1),
+    durationMinutes: z.int().gte(1).lte(480)
+});
+
+export const zNotFoundError = z.object({
+    code: z.enum(['meeting_type_not_found']),
+    message: z.string()
+});
+
+export const zSlotDay = z.object({
+    date: z.iso.date(),
+    starts: z.array(z.iso.datetime())
+});
+
+export const zSlotsResponse = z.object({
+    days: z.array(zSlotDay)
+});
+
+export const zValidationDetail = z.object({
+    path: z.string(),
+    message: z.string()
+});
+
+export const zValidationError = z.object({
+    code: z.enum(['validation_failed']),
+    message: z.string(),
+    details: z.array(zValidationDetail)
+});
+
+export const zBookingsCreateBody = zCreateBookingRequest;
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zBookingsCreateResponse = zBooking;
+
+/**
+ * The request has succeeded.
+ */
+export const zBookingsUpcomingResponse = z.array(zBooking);
 
 /**
  * The request has succeeded.
  */
 export const zGetHealthResponse = zHealthResponse;
+
+/**
+ * The request has succeeded.
+ */
+export const zMeetingTypesListResponse = z.array(zMeetingType);
+
+export const zMeetingTypesCreateBody = zCreateMeetingTypeRequest;
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zMeetingTypesCreateResponse = zMeetingType;
+
+export const zMeetingTypesReadPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zMeetingTypesReadResponse = zMeetingType;
+
+export const zMeetingTypesSlotsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zMeetingTypesSlotsResponse = zSlotsResponse;
