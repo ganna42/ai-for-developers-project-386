@@ -15,13 +15,11 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { bookingsCreate, meetingTypesRead, meetingTypesSlots } from '../api';
+import { ownerDateLabel, slotLabel, timeLabel } from '../format';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 type SlotsLoadState = 'loading' | 'ready' | 'error';
 type BookingState = 'idle' | 'submitting';
-
-const OWNER_TIME_ZONE = 'Europe/Moscow';
-const MINUTE_MS = 60_000;
 
 const dayFormatter = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
@@ -29,23 +27,9 @@ const dayFormatter = new Intl.DateTimeFormat('ru-RU', {
   month: 'long',
 });
 
-const ownerDateFormatter = new Intl.DateTimeFormat('ru-RU', {
-  timeZone: OWNER_TIME_ZONE,
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-
 const weekdayFormatter = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
   weekday: 'short',
-});
-
-const timeFormatter = new Intl.DateTimeFormat('ru-RU', {
-  timeZone: OWNER_TIME_ZONE,
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
 });
 
 function calendarDate(date: string): Date {
@@ -59,15 +43,6 @@ function dayLabel(date: string): string {
 
 function weekdayLabel(date: string): string {
   return weekdayFormatter.format(calendarDate(date));
-}
-
-function timeLabel(instant: string): string {
-  return timeFormatter.format(new Date(instant));
-}
-
-function slotLabel(start: string, durationMinutes: number): string {
-  const end = new Date(Date.parse(start) + durationMinutes * MINUTE_MS).toISOString();
-  return `${timeLabel(start)}–${timeLabel(end)}`;
 }
 
 export function MeetingTypePage() {
@@ -250,7 +225,7 @@ export function MeetingTypePage() {
             <Stack gap="md">
               <Title order={1}>Вы записаны</Title>
               <Text fw={600}>{meetingType.name}</Text>
-              <Text>{ownerDateFormatter.format(new Date(booked.start))}</Text>
+              <Text>{ownerDateLabel(booked.start)}</Text>
               <Text>{`${timeLabel(booked.start)}–${timeLabel(booked.end)} (Europe/Moscow)`}</Text>
               <Group>
                 <Button onClick={handleBookAgain}>Записаться ещё</Button>

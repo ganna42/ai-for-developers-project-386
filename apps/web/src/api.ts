@@ -1,5 +1,6 @@
 import {
   bookingsCreate,
+  bookingsUpcoming,
   client,
   getHealth,
   meetingTypesCreate,
@@ -15,6 +16,7 @@ client.setConfig({
 
 export {
   bookingsCreate,
+  bookingsUpcoming,
   getHealth,
   meetingTypesCreate,
   meetingTypesList,
