@@ -89,6 +89,56 @@ function ownerInstant(date: string, minutesFromMidnight: number): Date {
   return new Date(naive - (wallClockAsUtc - naive));
 }
 
+export function bookingStartValidationError(
+  start: Date,
+  durationMinutes: number,
+  now: Date,
+): string | null {
+  const startMs = start.getTime();
+
+  if (Number.isNaN(startMs)) {
+    return 'Некорректное время старта';
+  }
+
+  const startClock = ownerWallClock(start);
+  const onGrid =
+    start.getUTCMilliseconds() === 0 &&
+    startClock.second === 0 &&
+    startClock.minute % SLOT_STEP_MINUTES === 0;
+
+  if (!onGrid) {
+    return 'Старт должен быть на сетке 15 минут';
+  }
+
+  if (startMs < now.getTime()) {
+    return 'Нельзя забронировать время в прошлом';
+  }
+
+  const today = dateKey(ownerWallClock(now));
+  const lastDay = addDays(today, WINDOW_DAYS - 1);
+  const startDate = dateKey(startClock);
+
+  if (startDate < today || startDate > lastDay) {
+    return 'Старт вне окна записи на 14 дней';
+  }
+
+  const dayOfWeek = weekday(startDate);
+  const startMinutes = startClock.hour * 60 + startClock.minute;
+
+  if (dayOfWeek === 0 || dayOfWeek === 6 || startMinutes < WORKDAY_START_MINUTES) {
+    return 'Старт вне рабочих часов';
+  }
+
+  const endClock = ownerWallClock(new Date(startMs + durationMinutes * MINUTE_MS));
+  const endMinutes = endClock.hour * 60 + endClock.minute;
+
+  if (dateKey(endClock) !== startDate || endMinutes > WORKDAY_END_MINUTES) {
+    return 'Слот должен целиком помещаться в рабочие часы';
+  }
+
+  return null;
+}
+
 export function slotsForMeetingType(
   meetingType: MeetingType,
   options: { bookings: Booking[]; now: Date },

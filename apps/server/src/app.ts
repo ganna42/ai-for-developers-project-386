@@ -1,4 +1,5 @@
 import {
+  zBookingsCreateBody,
   zMeetingTypesCreateBody,
   type Booking,
   type ConflictError,
@@ -9,8 +10,9 @@ import {
   type ValidationDetail,
   type ValidationError,
 } from '@booking/api-client';
+import { randomUUID } from 'node:crypto';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { slotsForMeetingType } from './slots';
+import { bookingStartValidationError, slotsForMeetingType } from './slots';
 
 export type BuildAppOptions = {
   logger?: boolean;
@@ -28,6 +30,8 @@ const fieldValidationMessages: Record<string, string> = {
   name: 'Название не может быть пустым',
   description: 'Описание не может быть пустым',
   durationMinutes: 'Длительность должна быть целым числом от 1 до 480 минут',
+  typeId: 'Укажите тип события',
+  start: 'Укажите время старта в формате ISO-8601 UTC',
 };
 
 function toValidationDetails(
@@ -115,6 +119,76 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       return slotsForMeetingType(meetingType, { bookings, now: now() });
     },
   );
+
+  app.post('/bookings', async (request, reply) => {
+    const parsed = zBookingsCreateBody.safeParse(request.body);
+
+    if (!parsed.success) {
+      const validation: ValidationError = {
+        code: 'validation_failed',
+        message: 'Проверьте данные брони',
+        details: toValidationDetails(parsed.error.issues),
+      };
+
+      return reply.status(422).send(validation);
+    }
+
+    const { typeId, start } = parsed.data;
+    const meetingType = meetingTypes.find((candidate) => candidate.id === typeId);
+
+    if (!meetingType) {
+      const notFound: NotFoundError = {
+        code: 'meeting_type_not_found',
+        message: 'Meeting type not found',
+      };
+
+      return reply.status(404).send(notFound);
+    }
+
+    const startDate = new Date(start);
+    const validationMessage = bookingStartValidationError(
+      startDate,
+      meetingType.durationMinutes,
+      now(),
+    );
+
+    if (validationMessage) {
+      const validation: ValidationError = {
+        code: 'validation_failed',
+        message: 'Проверьте данные брони',
+        details: [{ path: 'start', message: validationMessage }],
+      };
+
+      return reply.status(422).send(validation);
+    }
+
+    const startMs = startDate.getTime();
+    const endMs = startMs + meetingType.durationMinutes * 60_000;
+
+    const overlaps = bookings.some(
+      (booking) => startMs < Date.parse(booking.end) && Date.parse(booking.start) < endMs,
+    );
+
+    if (overlaps) {
+      const conflict: ConflictError = {
+        code: 'slot_taken',
+        message: 'Это время уже занято',
+      };
+
+      return reply.status(409).send(conflict);
+    }
+
+    const booking: Booking = {
+      id: randomUUID(),
+      typeId,
+      start: new Date(startMs).toISOString(),
+      end: new Date(endMs).toISOString(),
+    };
+
+    bookings.push(booking);
+
+    return reply.status(201).send(booking);
+  });
 
   return app;
 }
