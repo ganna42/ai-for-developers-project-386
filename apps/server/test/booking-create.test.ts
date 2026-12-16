@@ -112,6 +112,7 @@ describe('POST /bookings', () => {
     expect(overlapping.status).toBe(409);
     const conflict = zConflictError.parse(await overlapping.json());
     expect(conflict.code).toBe('slot_taken');
+    expect(conflict.message).toBe('Это время уже занято, выберите другой слот');
 
     const after = await postBooking(baseUrl, {
       typeId: 'intro-call',

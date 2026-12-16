@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { bookingsUpcoming, meetingTypesList } from '../api';
-import { ownerDateLabel, timeLabel } from '../format';
+import { OWNER_TIME_ZONE, ownerDateLabel, timeLabel } from '../format';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -86,7 +86,7 @@ export function AdminBookingsPage() {
                         )}
                       </Group>
                       <Text c="dimmed">{ownerDateLabel(booking.start)}</Text>
-                      <Text>{`${timeLabel(booking.start)}–${timeLabel(booking.end)} (Europe/Moscow)`}</Text>
+                      <Text>{`${timeLabel(booking.start)}–${timeLabel(booking.end)} (${OWNER_TIME_ZONE})`}</Text>
                     </Stack>
                   </Card>
                 );

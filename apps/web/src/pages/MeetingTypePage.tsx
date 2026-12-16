@@ -15,7 +15,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { bookingsCreate, meetingTypesRead, meetingTypesSlots } from '../api';
-import { ownerDateLabel, slotLabel, timeLabel } from '../format';
+import { OWNER_TIME_ZONE, ownerDateLabel, slotLabel, timeLabel } from '../format';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 type SlotsLoadState = 'loading' | 'ready' | 'error';
@@ -226,7 +226,7 @@ export function MeetingTypePage() {
               <Title order={1}>Вы записаны</Title>
               <Text fw={600}>{meetingType.name}</Text>
               <Text>{ownerDateLabel(booked.start)}</Text>
-              <Text>{`${timeLabel(booked.start)}–${timeLabel(booked.end)} (Europe/Moscow)`}</Text>
+              <Text>{`${timeLabel(booked.start)}–${timeLabel(booked.end)} (${OWNER_TIME_ZONE})`}</Text>
               <Group>
                 <Button onClick={handleBookAgain}>Записаться ещё</Button>
                 <Button component={Link} to="/" variant="default">
@@ -301,7 +301,10 @@ export function MeetingTypePage() {
                             aria-pressed={start === selectedStart}
                             onClick={() => setSelectedStart(start)}
                           >
-                            {slotLabel(start, meetingType.durationMinutes)}
+                            <Stack gap={0} align="center">
+                              <Text size="sm">{slotLabel(start, meetingType.durationMinutes)}</Text>
+                              <Text size="xs">{`${meetingType.durationMinutes} мин`}</Text>
+                            </Stack>
                           </Button>
                         ))}
                       </SimpleGrid>

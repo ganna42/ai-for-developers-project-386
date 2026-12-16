@@ -12,7 +12,7 @@ import {
 } from '@booking/api-client';
 import { randomUUID } from 'node:crypto';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { bookingStartValidationError, slotsForMeetingType } from './slots';
+import { bookingStartValidationError, intervalsOverlap, slotsForMeetingType } from './slots';
 
 export type BuildAppOptions = {
   logger?: boolean;
@@ -50,6 +50,14 @@ function toValidationDetails(
   return [...details].map(([path, message]) => ({ path, message }));
 }
 
+function validationFailed(message: string, details: ValidationDetail[]): ValidationError {
+  return { code: 'validation_failed', message, details };
+}
+
+function meetingTypeNotFound(): NotFoundError {
+  return { code: 'meeting_type_not_found', message: 'Meeting type not found' };
+}
+
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: options.logger ?? false });
   const meetingTypes = [...(options.meetingTypes ?? [])];
@@ -62,13 +70,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     const parsed = zMeetingTypesCreateBody.safeParse(request.body);
 
     if (!parsed.success) {
-      const validation: ValidationError = {
-        code: 'validation_failed',
-        message: 'Проверьте поля типа события',
-        details: toValidationDetails(parsed.error.issues),
-      };
-
-      return reply.status(422).send(validation);
+      return reply
+        .status(422)
+        .send(validationFailed('Проверьте поля типа события', toValidationDetails(parsed.error.issues)));
     }
 
     const meetingType = parsed.data;
@@ -91,12 +95,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     const meetingType = meetingTypes.find((candidate) => candidate.id === request.params.id);
 
     if (!meetingType) {
-      const notFound: NotFoundError = {
-        code: 'meeting_type_not_found',
-        message: 'Meeting type not found',
-      };
-
-      return reply.status(404).send(notFound);
+      return reply.status(404).send(meetingTypeNotFound());
     }
 
     return meetingType;
@@ -108,12 +107,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       const meetingType = meetingTypes.find((candidate) => candidate.id === request.params.id);
 
       if (!meetingType) {
-        const notFound: NotFoundError = {
-          code: 'meeting_type_not_found',
-          message: 'Meeting type not found',
-        };
-
-        return reply.status(404).send(notFound);
+        return reply.status(404).send(meetingTypeNotFound());
       }
 
       return slotsForMeetingType(meetingType, { bookings, now: now() });
@@ -124,25 +118,16 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     const parsed = zBookingsCreateBody.safeParse(request.body);
 
     if (!parsed.success) {
-      const validation: ValidationError = {
-        code: 'validation_failed',
-        message: 'Проверьте данные брони',
-        details: toValidationDetails(parsed.error.issues),
-      };
-
-      return reply.status(422).send(validation);
+      return reply
+        .status(422)
+        .send(validationFailed('Проверьте данные брони', toValidationDetails(parsed.error.issues)));
     }
 
     const { typeId, start } = parsed.data;
     const meetingType = meetingTypes.find((candidate) => candidate.id === typeId);
 
     if (!meetingType) {
-      const notFound: NotFoundError = {
-        code: 'meeting_type_not_found',
-        message: 'Meeting type not found',
-      };
-
-      return reply.status(404).send(notFound);
+      return reply.status(404).send(meetingTypeNotFound());
     }
 
     const startDate = new Date(start);
@@ -153,26 +138,22 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     );
 
     if (validationMessage) {
-      const validation: ValidationError = {
-        code: 'validation_failed',
-        message: 'Проверьте данные брони',
-        details: [{ path: 'start', message: validationMessage }],
-      };
-
-      return reply.status(422).send(validation);
+      return reply
+        .status(422)
+        .send(validationFailed('Проверьте данные брони', [{ path: 'start', message: validationMessage }]));
     }
 
     const startMs = startDate.getTime();
     const endMs = startMs + meetingType.durationMinutes * 60_000;
 
-    const overlaps = bookings.some(
-      (booking) => startMs < Date.parse(booking.end) && Date.parse(booking.start) < endMs,
+    const overlaps = bookings.some((booking) =>
+      intervalsOverlap(startMs, endMs, Date.parse(booking.start), Date.parse(booking.end)),
     );
 
     if (overlaps) {
       const conflict: ConflictError = {
         code: 'slot_taken',
-        message: 'Это время уже занято',
+        message: 'Это время уже занято, выберите другой слот',
       };
 
       return reply.status(409).send(conflict);

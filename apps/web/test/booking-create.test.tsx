@@ -95,7 +95,7 @@ function renderPage() {
 
 async function chooseSlot() {
   expect(await screen.findByRole('heading', { name: 'Разбор' })).toBeInTheDocument();
-  const slot = await screen.findByRole('button', { name: '10:00–10:30' });
+  const slot = await screen.findByRole('button', { name: /10:00–10:30/ });
   fireEvent.click(slot);
   fireEvent.click(screen.getByRole('button', { name: 'Забронировать' }));
 }
@@ -122,8 +122,8 @@ describe('booking', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Записаться ещё' }));
 
     expect(await screen.findByRole('heading', { name: 'Разбор' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: '10:15–10:45' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '10:00–10:30' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /10:15–10:45/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /10:00–10:30/ })).not.toBeInTheDocument();
   });
 
   it('shows a conflict message, resets the selection and refreshes slots keeping the day', async () => {
@@ -140,8 +140,8 @@ describe('booking', () => {
       'aria-pressed',
       'true',
     );
-    expect(await screen.findByRole('button', { name: '10:15–10:45' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '10:00–10:30' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /10:15–10:45/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /10:00–10:30/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Забронировать' })).toBeDisabled();
   });
 });

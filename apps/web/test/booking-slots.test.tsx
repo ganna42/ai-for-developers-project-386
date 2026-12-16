@@ -98,9 +98,9 @@ describe('meeting type slots', () => {
       'aria-pressed',
       'true',
     );
-    expect(await screen.findByRole('button', { name: '10:00–10:30' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '10:15–10:45' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '11:00–11:30' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /10:00–10:30/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /10:15–10:45/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /11:00–11:30/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '5 марта' }));
 
@@ -108,15 +108,15 @@ describe('meeting type slots', () => {
       'aria-pressed',
       'true',
     );
-    expect(await screen.findByRole('button', { name: '11:00–11:30' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '10:00–10:30' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /11:00–11:30/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /10:00–10:30/ })).not.toBeInTheDocument();
 
-    const start = screen.getByRole('button', { name: '11:00–11:30' });
+    const start = screen.getByRole('button', { name: /11:00–11:30/ });
     expect(start).toHaveAttribute('aria-pressed', 'false');
 
     fireEvent.click(start);
 
-    expect(screen.getByRole('button', { name: '11:00–11:30' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /11:00–11:30/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

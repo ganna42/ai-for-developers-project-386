@@ -139,6 +139,15 @@ export function bookingStartValidationError(
   return null;
 }
 
+export function intervalsOverlap(
+  firstStart: number,
+  firstEnd: number,
+  secondStart: number,
+  secondEnd: number,
+): boolean {
+  return firstStart < secondEnd && secondStart < firstEnd;
+}
+
 export function slotsForMeetingType(
   meetingType: MeetingType,
   options: { bookings: Booking[]; now: Date },
@@ -170,7 +179,7 @@ export function slotsForMeetingType(
           continue;
         }
 
-        if (busy.some((interval) => startMs < interval.end && interval.start < endMs)) {
+        if (busy.some((interval) => intervalsOverlap(startMs, endMs, interval.start, interval.end))) {
           continue;
         }
 

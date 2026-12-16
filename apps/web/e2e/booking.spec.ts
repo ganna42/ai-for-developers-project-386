@@ -34,7 +34,7 @@ test('guest books a slot and owner sees the upcoming meeting', async ({ page }) 
   await expect(enabledDay).toBeVisible();
   await enabledDay.click();
 
-  const firstSlot = page.getByRole('button', { name: /^\d{2}:\d{2}–\d{2}:\d{2}$/ }).first();
+  const firstSlot = page.getByRole('button', { name: /^\d{2}:\d{2}–\d{2}:\d{2}/ }).first();
   await expect(firstSlot).toBeVisible();
   await firstSlot.click();
 
