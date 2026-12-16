@@ -8,27 +8,32 @@
 - `mise run install` — установить зависимости из lock-файла.
 - `mise run dev` — поднять API (`:3000`) и веб (`:5173`) как daemons mise.
 - `mise daemons status`, `mise daemons logs`, `mise daemons stop` — состояние dev-серверов.
-- `mise run check` — все проверки: генерация, lint, типы, тесты, build.
+- `mise run check` — все проверки: генерация, lint, типы, тесты, build. E2E в неё не входит.
+- `mise run e2e` — браузерный E2E-сценарий Playwright с настоящим API; в CI запускается отдельным шагом после `check`. Перед первым локальным запуском: `pnpm exec playwright install chromium`.
 - `mise run generate` — пересобрать OpenAPI-спеку и клиент.
 - `mise run lint`, `mise run typecheck`, `mise run test`, `mise run build` — отдельные проверки.
 - `mise run fix` — автоисправления hk.
 
-Прямые аналоги: `pnpm check`, `pnpm generate`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+Прямые аналоги: `pnpm check`, `pnpm generate`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e`, `pnpm build`.
 
 ## Устройство
 
-- `packages/api-spec` — TypeSpec-контракт, сейчас `GET /health`.
+- `packages/api-spec` — TypeSpec-контракт: health, типы событий, слоты, брони.
 - `packages/api-client` — SDK и Zod-схемы Hey API; `src/generated` генерируется, вручную не правится.
-- `apps/server` — Fastify, реализует контракт; тест проверяет ответ Zod-схемой из клиента.
-- `apps/web` — Vite + React + Mantine; `src/api.ts` настраивает SDK на текущий origin, Vite проксирует `/health` на `:3000`.
+- `apps/server` — Fastify, реализует контракт; in-memory хранилище создаётся в `buildApp` (`meetingTypes`, `bookings`), `now` инъектируется для тестов, расчёт слотов — в `src/slots.ts`; тесты проверяют ответы Zod-схемами из клиента.
+- `apps/web` — Vite + React + Mantine; маршруты `/`, `/booking`, `/booking/:typeId`, `/admin/meeting-types`, `/admin/bookings`. `src/api.ts` настраивает SDK на текущий origin, Vite проксирует `/health`, `/meeting-types` и `/bookings` на `:3000`. Форматирование даты и времени владельца — `src/format.ts`. UI-тесты (Vitest) лежат в `test/`, E2E (Playwright) — в `e2e/`, конфиг — `apps/web/playwright.config.ts`.
 - `tsp-output/` не коммитится и пересоздаётся через `pnpm generate`.
 
 ## Правила
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д. Формат проверяет hk в `commit-msg`.
 - После изменения спеки выполнить `pnpm generate` и закоммитить изменения в `packages/api-client/src/generated`.
-- Зависимости ставятся только через pnpm из корня; lock-файл коммитится.
+- Зависимости ставятся только через pnpm из корня; lock-файл коммитится. Это касается и `@playwright/test`.
 - Новые пакеты добавляются в `apps/*` или `packages/*` и подхватываются workspace-конфигурацией.
+- Рабочие часы и зона владельца — фиксированные константы: Пн–Пт, 09:00–18:00, `Europe/Moscow`. Окно записи — 14 календарных дней, старты на 15-минутной сетке, слот целиком помещается в рабочие часы. Брони занимают `[start, start + durationMinutes)`: пересечения запрещены, примыкание разрешено. Подробности — в `docs/specification.md` и `docs/adr/0001-working-hours-and-derived-slots.md`.
+- Тесты не должны зависеть от реального времени и TZ хоста: «сейчас» передаётся в `buildApp` через `now`.
+- `apps/server/test` и `apps/web/test` гоняются Vitest; `apps/web/e2e` — только Playwright (Vitest ограничен `test/**`).
+- Не удалять `/health` и не трогать `.github/workflows/hexlet-check.yml`; репозиторий не переименовывать.
 
 ## Agent skills
 
