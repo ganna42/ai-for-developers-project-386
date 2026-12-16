@@ -3,6 +3,7 @@ import {
   type ConflictError,
   type HealthResponse,
   type MeetingType,
+  type NotFoundError,
   type ValidationDetail,
   type ValidationError,
 } from '@booking/api-client';
@@ -11,6 +12,10 @@ import Fastify, { type FastifyInstance } from 'fastify';
 export type BuildAppOptions = {
   logger?: boolean;
   meetingTypes?: MeetingType[];
+};
+
+type MeetingTypeParams = {
+  id: string;
 };
 
 const fieldValidationMessages: Record<string, string> = {
@@ -69,6 +74,21 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     meetingTypes.push(meetingType);
 
     return reply.status(201).send(meetingType);
+  });
+
+  app.get<{ Params: MeetingTypeParams }>('/meeting-types/:id', async (request, reply) => {
+    const meetingType = meetingTypes.find((candidate) => candidate.id === request.params.id);
+
+    if (!meetingType) {
+      const notFound: NotFoundError = {
+        code: 'meeting_type_not_found',
+        message: 'Meeting type not found',
+      };
+
+      return reply.status(404).send(notFound);
+    }
+
+    return meetingType;
   });
 
   return app;
