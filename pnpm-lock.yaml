@@ -14,13 +14,13 @@ importers:
 
   apps/server:
     dependencies:
+      '@booking/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
     devDependencies:
-      '@booking/api-client':
-        specifier: workspace:*
-        version: link:../../packages/api-client
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
