@@ -190,5 +190,13 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     return reply.status(201).send(booking);
   });
 
+  app.get('/bookings/upcoming', async (): Promise<Booking[]> => {
+    const nowMs = now().getTime();
+
+    return [...bookings]
+      .filter((booking) => Date.parse(booking.start) >= nowMs)
+      .sort((first, second) => Date.parse(first.start) - Date.parse(second.start));
+  });
+
   return app;
 }
