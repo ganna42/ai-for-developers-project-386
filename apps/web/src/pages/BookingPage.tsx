@@ -50,17 +50,26 @@ export function BookingPage() {
           ) : (
             <Stack gap="sm">
               {meetingTypes.map((meetingType) => (
-                <Card key={meetingType.id} withBorder padding="lg" radius="md">
-                  <Stack gap="xs">
-                    <Group justify="space-between" align="center" wrap="nowrap">
-                      <Title order={2} size="h4">
-                        {meetingType.name}
-                      </Title>
-                      <Badge variant="light">{`${meetingType.durationMinutes} мин`}</Badge>
-                    </Group>
-                    <Text c="dimmed">{meetingType.description}</Text>
-                  </Stack>
-                </Card>
+                <Anchor
+                  key={meetingType.id}
+                  component={Link}
+                  to={`/booking/${meetingType.id}`}
+                  underline="never"
+                  c="inherit"
+                  display="block"
+                >
+                  <Card withBorder padding="lg" radius="md">
+                    <Stack gap="xs">
+                      <Group justify="space-between" align="center" wrap="nowrap">
+                        <Title order={2} size="h4">
+                          {meetingType.name}
+                        </Title>
+                        <Badge variant="light">{`${meetingType.durationMinutes} мин`}</Badge>
+                      </Group>
+                      <Text c="dimmed">{meetingType.description}</Text>
+                    </Stack>
+                  </Card>
+                </Anchor>
               ))}
             </Stack>
           ))}
