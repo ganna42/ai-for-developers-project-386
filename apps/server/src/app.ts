@@ -1,4 +1,11 @@
-import type { HealthResponse, MeetingType } from '@booking/api-client';
+import {
+  zMeetingTypesCreateBody,
+  type ConflictError,
+  type HealthResponse,
+  type MeetingType,
+  type ValidationDetail,
+  type ValidationError,
+} from '@booking/api-client';
 import Fastify, { type FastifyInstance } from 'fastify';
 
 export type BuildAppOptions = {
@@ -6,12 +13,63 @@ export type BuildAppOptions = {
   meetingTypes?: MeetingType[];
 };
 
+const fieldValidationMessages: Record<string, string> = {
+  id: 'id должен содержать от 1 до 64 символов: строчные латинские буквы, цифры и дефис',
+  name: 'Название не может быть пустым',
+  description: 'Описание не может быть пустым',
+  durationMinutes: 'Длительность должна быть целым числом от 1 до 480 минут',
+};
+
+function toValidationDetails(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+): ValidationDetail[] {
+  const details = new Map<string, string>();
+
+  for (const issue of issues) {
+    const path = String(issue.path[0] ?? '');
+
+    if (!details.has(path)) {
+      details.set(path, fieldValidationMessages[path] ?? issue.message);
+    }
+  }
+
+  return [...details].map(([path, message]) => ({ path, message }));
+}
+
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: options.logger ?? false });
   const meetingTypes = [...(options.meetingTypes ?? [])];
 
   app.get('/health', async (): Promise<HealthResponse> => ({ status: 'ok' }));
   app.get('/meeting-types', async (): Promise<MeetingType[]> => meetingTypes);
+  app.post('/meeting-types', async (request, reply) => {
+    const parsed = zMeetingTypesCreateBody.safeParse(request.body);
+
+    if (!parsed.success) {
+      const validation: ValidationError = {
+        code: 'validation_failed',
+        message: 'Проверьте поля типа события',
+        details: toValidationDetails(parsed.error.issues),
+      };
+
+      return reply.status(422).send(validation);
+    }
+
+    const meetingType = parsed.data;
+
+    if (meetingTypes.some(({ id }) => id === meetingType.id)) {
+      const conflict: ConflictError = {
+        code: 'meeting_type_id_taken',
+        message: `Тип события с id «${meetingType.id}» уже существует`,
+      };
+
+      return reply.status(409).send(conflict);
+    }
+
+    meetingTypes.push(meetingType);
+
+    return reply.status(201).send(meetingType);
+  });
 
   return app;
 }

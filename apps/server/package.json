@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@booking/api-client": "workspace:*",
     "fastify": "^5.12.8"
   },
   "devDependencies": {
-    "@booking/api-client": "workspace:*",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
