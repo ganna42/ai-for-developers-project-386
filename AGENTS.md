@@ -8,8 +8,8 @@
 - `mise run install` — установить зависимости из lock-файла.
 - `mise run dev` — поднять API (`:3000`) и веб (`:5173`) как daemons mise.
 - `mise daemons status`, `mise daemons logs`, `mise daemons stop` — состояние dev-серверов.
-- `mise run check` — все проверки: генерация, lint, типы, тесты, build. E2E в неё не входит.
-- `mise run e2e` — браузерный E2E-сценарий Playwright с настоящим API; в CI запускается отдельным шагом после `check`. Перед первым локальным запуском: `pnpm exec playwright install chromium`.
+- `mise run check` — все проверки: генерация, lint, типы, тесты, build и E2E. Перед первым локальным запуском E2E установите браузер: `pnpm exec playwright install chromium`.
+- `mise run e2e` — только браузерный E2E-сценарий Playwright с настоящим API (входит в `mise run check`; в CI браузер ставится перед `check`).
 - `mise run generate` — пересобрать OpenAPI-спеку и клиент.
 - `mise run lint`, `mise run typecheck`, `mise run test`, `mise run build` — отдельные проверки.
 - `mise run fix` — автоисправления hk.
@@ -27,6 +27,7 @@
 ## Правила
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д. Формат проверяет hk в `commit-msg`.
+- Коммиты реализации ссылаются на тикет: в теле коммита указывать `Refs #<номер>` (например, `Refs #20`).
 - После изменения спеки выполнить `pnpm generate` и закоммитить изменения в `packages/api-client/src/generated`.
 - Зависимости ставятся только через pnpm из корня; lock-файл коммитится. Это касается и `@playwright/test`.
 - Новые пакеты добавляются в `apps/*` или `packages/*` и подхватываются workspace-конфигурацией.

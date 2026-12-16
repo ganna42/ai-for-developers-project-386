@@ -65,6 +65,6 @@ description = "Run browser E2E tests with Playwright"
 run = "pnpm e2e"
 
 [tasks.check]
-description = "Run all checks"
+description = "Run all checks including E2E"
 depends = ["install"]
 run = "pnpm check"

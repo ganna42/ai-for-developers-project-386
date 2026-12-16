@@ -52,9 +52,9 @@ mise daemons stop
 
 | Команда | Что делает |
 |---|---|
-| `mise run check` | Все проверки: генерация → lint → типы → тесты → build |
+| `mise run check` | Все проверки: генерация → lint → типы → тесты → build → E2E |
 | `mise run test` | Vitest в `apps/server` и `apps/web` |
-| `mise run e2e` | Браузерный E2E-сценарий Playwright с настоящим API |
+| `mise run e2e` | Только браузерный E2E-сценарий Playwright с настоящим API |
 | `mise run lint` | Oxlint по репозиторию |
 | `mise run typecheck` | `tsc --noEmit` во всех пакетах |
 | `mise run build` | Production-сборка веб-приложения |
@@ -83,7 +83,7 @@ Git-хуки настраивает [hk](https://hk.jdx.dev/), версия за
 - `commit-msg` — проверка Conventional Commits;
 - `pre-push` — полный `pnpm check`.
 
-Коммиты пишутся в формате Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д.
+Коммиты пишутся в формате Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д. Коммиты реализации ссылаются на тикет: `Refs #<номер>` в теле коммита.
 
 ## Тесты
 
@@ -100,7 +100,7 @@ Git-хуки настраивает [hk](https://hk.jdx.dev/), версия за
 - `apps/web/test/booking-slots.test.tsx` — календарь на 14 дней, неактивные дни без стартов, выбор дня и старта.
 - `apps/web/test/booking-create.test.tsx` — успешная бронь со сводкой, «Записаться ещё» и обработка конфликта `409` с обновлением слотов.
 - `apps/web/test/admin-bookings.test.tsx` — список предстоящих встреч и пустое состояние «Предстоящих встреч нет».
-- `apps/web/e2e/booking.spec.ts` — Playwright поднимает настоящие API и веб-приложение: владелец создаёт тип события, гость бронирует слот и видит сводку, владелец видит встречу на `/admin/bookings`. Перед первым запуском установите браузер: `pnpm exec playwright install chromium`; в CI шаг `playwright install --with-deps chromium` и `mise run e2e` подключены в `ci.yml`.
+- `apps/web/e2e/booking.spec.ts` — Playwright поднимает настоящие API и веб-приложение: владелец создаёт тип события, гость бронирует слот и видит сводку, владелец видит встречу на `/admin/bookings`. Перед первым запуском установите браузер: `pnpm exec playwright install chromium`. В CI шаг `playwright install --with-deps chromium` выполняется перед `mise run check`, который включает E2E.
 
 ## Использование
 

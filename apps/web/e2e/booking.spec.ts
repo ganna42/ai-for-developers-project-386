@@ -30,6 +30,10 @@ test('guest books a slot and owner sees the upcoming meeting', async ({ page }) 
   await expect(page).toHaveURL(new RegExp(`/booking/${typeId}$`));
   await expect(page.getByRole('heading', { name: typeName })).toBeVisible();
 
+  const enabledDay = page.locator('button[aria-label]:not([disabled])').first();
+  await expect(enabledDay).toBeVisible();
+  await enabledDay.click();
+
   const firstSlot = page.getByRole('button', { name: /^\d{2}:\d{2}–\d{2}:\d{2}$/ }).first();
   await expect(firstSlot).toBeVisible();
   await firstSlot.click();
@@ -38,6 +42,8 @@ test('guest books a slot and owner sees the upcoming meeting', async ({ page }) 
 
   await expect(page.getByRole('heading', { name: 'Вы записаны' })).toBeVisible();
   await expect(page.getByText(typeName)).toBeVisible();
+  await expect(page.getByText(/\d{1,2}\s+[а-я]+\s+\d{4}/)).toBeVisible();
+  await expect(page.getByText(/\d{2}:\d{2}–\d{2}:\d{2}\s+\(Europe\/Moscow\)/)).toBeVisible();
   await page.getByRole('link', { name: 'На главную' }).click();
   await expect(page).toHaveURL(/\/$/);
 
