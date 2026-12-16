@@ -1,45 +1,136 @@
-import type { MeetingType } from '@booking/api-client';
-import { Anchor, Badge, Container, Loader, Stack, Text, Title } from '@mantine/core';
+import type { MeetingType, SlotDay } from '@booking/api-client';
+import {
+  Anchor,
+  Badge,
+  Button,
+  Container,
+  Loader,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { meetingTypesRead } from '../api';
+import { meetingTypesRead, meetingTypesSlots } from '../api';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
+type SlotsLoadState = 'loading' | 'ready' | 'error';
+
+const OWNER_TIME_ZONE = 'Europe/Moscow';
+const MINUTE_MS = 60_000;
+
+const dayFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'long',
+});
+
+const weekdayFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'UTC',
+  weekday: 'short',
+});
+
+const timeFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: OWNER_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function calendarDate(date: string): Date {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function dayLabel(date: string): string {
+  return dayFormatter.format(calendarDate(date));
+}
+
+function weekdayLabel(date: string): string {
+  return weekdayFormatter.format(calendarDate(date));
+}
+
+function timeLabel(instant: string): string {
+  return timeFormatter.format(new Date(instant));
+}
+
+function slotLabel(start: string, durationMinutes: number): string {
+  const end = new Date(Date.parse(start) + durationMinutes * MINUTE_MS).toISOString();
+  return `${timeLabel(start)}–${timeLabel(end)}`;
+}
 
 export function MeetingTypePage() {
   const { typeId } = useParams();
   const [meetingType, setMeetingType] = useState<MeetingType>();
   const [loadState, setLoadState] = useState<LoadState>('loading');
+  const [days, setDays] = useState<SlotDay[]>([]);
+  const [slotsLoadState, setSlotsLoadState] = useState<SlotsLoadState>('loading');
+  const [selectedDate, setSelectedDate] = useState<string>();
+  const [selectedStart, setSelectedStart] = useState<string>();
 
   useEffect(() => {
     let active = true;
 
     setLoadState('loading');
+    setSlotsLoadState('loading');
+    setMeetingType(undefined);
+    setDays([]);
+    setSelectedDate(undefined);
+    setSelectedStart(undefined);
 
-    meetingTypesRead({ path: { id: typeId ?? '' } })
-      .then(({ data, error, response }) => {
+    void (async () => {
+      try {
+        const { data, error, response } = await meetingTypesRead({ path: { id: typeId ?? '' } });
+
         if (!active) {
           return;
         }
 
-        if (data) {
-          setMeetingType(data);
-          setLoadState('ready');
+        if (!data) {
+          setLoadState(error && response?.status === 404 ? 'not-found' : 'error');
           return;
         }
 
-        setLoadState(error && response?.status === 404 ? 'not-found' : 'error');
-      })
-      .catch(() => {
+        setMeetingType(data);
+        setLoadState('ready');
+
+        let slotsResult;
+        try {
+          slotsResult = await meetingTypesSlots({ path: { id: data.id } });
+        } catch {
+          if (active) {
+            setSlotsLoadState('error');
+          }
+          return;
+        }
+
+        if (!active) {
+          return;
+        }
+
+        if (!slotsResult.data) {
+          setSlotsLoadState('error');
+          return;
+        }
+
+        setDays(slotsResult.data.days);
+        setSlotsLoadState('ready');
+        setSelectedDate(slotsResult.data.days.find((day) => day.starts.length > 0)?.date);
+      } catch {
         if (active) {
           setLoadState('error');
         }
-      });
+      }
+    })();
 
     return () => {
       active = false;
     };
   }, [typeId]);
+
+  const selectedDay = days.find((day) => day.date === selectedDate);
+  const hasAnyStarts = days.some((day) => day.starts.length > 0);
 
   return (
     <Container size="sm" py="xl">
@@ -60,6 +151,75 @@ export function MeetingTypePage() {
             <Title order={1}>{meetingType.name}</Title>
             <Text c="dimmed">{meetingType.description}</Text>
             <Badge variant="light" w="fit-content">{`${meetingType.durationMinutes} мин`}</Badge>
+
+            {slotsLoadState === 'loading' && (
+              <Loader size="sm" aria-label="Загрузка свободных стартов" />
+            )}
+            {slotsLoadState === 'error' && (
+              <Text c="red">Не удалось загрузить свободные старты</Text>
+            )}
+            {slotsLoadState === 'ready' && (
+              <>
+                <Title order={2} size="h4">
+                  Выберите день
+                </Title>
+                {!hasAnyStarts && <Text c="dimmed">В ближайшие 14 дней нет свободных стартов</Text>}
+                <SimpleGrid cols={7} spacing="xs">
+                  {days.map((day) => {
+                    const isSelected = day.date === selectedDate;
+                    const isDisabled = day.starts.length === 0;
+
+                    return (
+                      <Button
+                        key={day.date}
+                        variant={isSelected ? 'filled' : 'default'}
+                        disabled={isDisabled}
+                        aria-pressed={isSelected}
+                        aria-label={dayLabel(day.date)}
+                        onClick={() => {
+                          setSelectedDate(day.date);
+                          setSelectedStart(undefined);
+                        }}
+                        h="auto"
+                        py="xs"
+                        px={4}
+                      >
+                        <Stack gap={0} align="center">
+                          <Text size="xs" tt="uppercase">
+                            {weekdayLabel(day.date)}
+                          </Text>
+                          <Text size="sm">{dayLabel(day.date)}</Text>
+                        </Stack>
+                      </Button>
+                    );
+                  })}
+                </SimpleGrid>
+
+                {selectedDay && selectedDay.starts.length > 0 && (
+                  <>
+                    <Title order={2} size="h4">
+                      Свободные старты
+                    </Title>
+                    <Text size="xs" c="dimmed">
+                      Время указано в Europe/Moscow
+                    </Text>
+                    <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="xs">
+                      {selectedDay.starts.map((start) => (
+                        <Button
+                          key={start}
+                          variant={start === selectedStart ? 'filled' : 'default'}
+                          aria-pressed={start === selectedStart}
+                          onClick={() => setSelectedStart(start)}
+                        >
+                          {slotLabel(start, meetingType.durationMinutes)}
+                        </Button>
+                      ))}
+                    </SimpleGrid>
+                  </>
+                )}
+              </>
+            )}
+
             <Anchor component={Link} to="/booking" w="fit-content">
               К списку видов брони
             </Anchor>
