@@ -85,6 +85,10 @@ Git-хуки настраивает [hk](https://hk.jdx.dev/), версия за
 
 Коммиты пишутся в формате Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д. Коммиты реализации ссылаются на тикет: `Refs #<номер>` в теле коммита.
 
+## Релизы
+
+Релизный процесс автоматизирован через [release-please](https://github.com/googleapis/release-please). При пуше в `main` workflow `.github/workflows/release-please.yml` разбирает Conventional Commits и создаёт или обновляет release-PR с новой версией в `package.json` и `CHANGELOG.md`. Мерж release-PR создаёт тег и GitHub Release. Настройки лежат в `release-please-config.json` и `.release-please-manifest.json`.
+
 ## Тесты
 
 - `apps/server/test/health.test.ts` — поднимает реальный сервер, запрашивает `GET /health` и валидирует ответ Zod-схемой из сгенерированного клиента.
