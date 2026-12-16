@@ -72,4 +72,16 @@ describe('meeting type page', () => {
     expect(screen.getByText('Подробная консультация')).toBeInTheDocument();
     expect(screen.getByText('60 мин')).toBeInTheDocument();
   });
+
+  it('shows the not found message and a link back to the list for an unknown type', async () => {
+    mockApi(meetingTypes);
+
+    renderApp('/booking/unknown-type');
+
+    expect(await screen.findByRole('heading', { name: 'Тип встречи не найден' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Вернуться к списку видов брони' })).toHaveAttribute(
+      'href',
+      '/booking',
+    );
+  });
 });
