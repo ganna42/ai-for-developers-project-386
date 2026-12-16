@@ -1,4 +1,5 @@
 import {
+  bookingsCreate,
   client,
   getHealth,
   meetingTypesCreate,
@@ -13,6 +14,7 @@ client.setConfig({
 });
 
 export {
+  bookingsCreate,
   getHealth,
   meetingTypesCreate,
   meetingTypesList,
