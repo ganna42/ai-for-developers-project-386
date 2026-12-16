@@ -12,9 +12,11 @@
     "lint": "oxlint .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
+    "e2e": "playwright test --config apps/web/playwright.config.ts",
     "check": "pnpm generate && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "oxlint": "1.97.0"
   }
 }

@@ -11,4 +11,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
       - run: mise run check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: mise run e2e
       - run: hk validate

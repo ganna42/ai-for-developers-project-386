@@ -60,6 +60,10 @@ run = "pnpm typecheck"
 description = "Run tests"
 run = "pnpm test"
 
+[tasks.e2e]
+description = "Run browser E2E tests with Playwright"
+run = "pnpm e2e"
+
 [tasks.check]
 description = "Run all checks"
 depends = ["install"]

@@ -54,6 +54,7 @@ mise daemons stop
 |---|---|
 | `mise run check` | Все проверки: генерация → lint → типы → тесты → build |
 | `mise run test` | Vitest в `apps/server` и `apps/web` |
+| `mise run e2e` | Браузерный E2E-сценарий Playwright с настоящим API |
 | `mise run lint` | Oxlint по репозиторию |
 | `mise run typecheck` | `tsc --noEmit` во всех пакетах |
 | `mise run build` | Production-сборка веб-приложения |
@@ -61,7 +62,7 @@ mise daemons stop
 | `mise run fix` | Автоисправления hk |
 | `mise run hooks` | Переустановить Git-хуки |
 
-Те же действия доступны напрямую через `pnpm check`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm generate`.
+Те же действия доступны напрямую через `pnpm check`, `pnpm test`, `pnpm e2e`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm generate`.
 
 ## Структура
 
@@ -89,8 +90,17 @@ Git-хуки настраивает [hk](https://hk.jdx.dev/), версия за
 - `apps/server/test/health.test.ts` — поднимает реальный сервер, запрашивает `GET /health` и валидирует ответ Zod-схемой из сгенерированного клиента.
 - `apps/server/test/meeting-types.test.ts` — поднимает реальный сервер и проверяет, что `GET /meeting-types` отдаёт типы в порядке создания, включая пустой список; ответ валидируется `zMeetingTypesListResponse`.
 - `apps/server/test/create-meeting-type.test.ts` — проверяет `POST /meeting-types`: `201` с созданным типом и его появление в списке, `409` `meeting_type_id_taken` для занятого `id`, `422` `validation_failed` с `details` для невалидного slug, пустых названия и описания и длительности вне 1–480; ответы валидируются Zod-схемами из клиента.
+- `apps/server/test/meeting-type-read.test.ts` — `GET /meeting-types/{id}`: `200` и `404` `meeting_type_not_found`.
+- `apps/server/test/meeting-type-slots.test.ts` — `GET /meeting-types/{id}/slots` с фиксированным «сейчас»: окно 14 дней, выходные, сетка 15 минут, слот целиком в рабочих часах, исключение занятых интервалов и примыкание, `404`.
+- `apps/server/test/booking-create.test.ts` — `POST /bookings`: `201` с UUID, `404`, `422` для старта вне правил, `409` при пересечении, примыкание и параллельные запросы на один слот.
+- `apps/server/test/booking-upcoming.test.ts` — `GET /bookings/upcoming`: только `start >= now`, сортировка по возрастанию старта.
 - `apps/web/test/app.test.tsx` — рендерит приложение в jsdom, проверяет тексты главной страницы, переход по кнопке «Записаться» на `/booking`, список видов брони с названием, описанием и длительностью, пустое состояние «Пока нет видов брони» и обратную ссылку на главную.
 - `apps/web/test/admin-meeting-types.test.tsx` — открывает `/admin/meeting-types`, заполняет форму и проверяет появление созданного типа в списке, а также ошибки рядом с формой: `409` для занятого `id` и `422` с деталями валидации.
+- `apps/web/test/booking-type.test.tsx` — страница `/booking/:typeId`: карточка типа, `404` «Тип встречи не найден» и переход из списка.
+- `apps/web/test/booking-slots.test.tsx` — календарь на 14 дней, неактивные дни без стартов, выбор дня и старта.
+- `apps/web/test/booking-create.test.tsx` — успешная бронь со сводкой, «Записаться ещё» и обработка конфликта `409` с обновлением слотов.
+- `apps/web/test/admin-bookings.test.tsx` — список предстоящих встреч и пустое состояние «Предстоящих встреч нет».
+- `apps/web/e2e/booking.spec.ts` — Playwright поднимает настоящие API и веб-приложение: владелец создаёт тип события, гость бронирует слот и видит сводку, владелец видит встречу на `/admin/bookings`. Перед первым запуском установите браузер: `pnpm exec playwright install chromium`; в CI шаг `playwright install --with-deps chromium` и `mise run e2e` подключены в `ci.yml`.
 
 ## Использование
 
