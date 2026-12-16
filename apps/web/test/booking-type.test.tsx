@@ -1,6 +1,6 @@
 import type { MeetingType } from '@booking/api-client';
 import { MantineProvider } from '@mantine/core';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 
@@ -83,5 +83,20 @@ describe('meeting type page', () => {
       'href',
       '/booking',
     );
+  });
+
+  it('opens the type page from the meeting types list', async () => {
+    mockApi(meetingTypes);
+
+    renderApp('/booking');
+
+    const link = await screen.findByRole('link', { name: /Знакомство/ });
+    expect(link).toHaveAttribute('href', '/booking/intro-call');
+
+    fireEvent.click(link);
+
+    expect(window.location.pathname).toBe('/booking/intro-call');
+    expect(await screen.findByText('Короткий разговор о задачах')).toBeInTheDocument();
+    expect(screen.getByText('30 мин')).toBeInTheDocument();
   });
 });
