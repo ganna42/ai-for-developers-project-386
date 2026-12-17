@@ -13,6 +13,7 @@
 - `mise run generate` — пересобрать OpenAPI-спеку и клиент.
 - `mise run lint`, `mise run typecheck`, `mise run test`, `mise run build` — отдельные проверки.
 - `mise run fix` — автоисправления hk.
+- `docker build -t booking-calendar .` и `docker run --rm -p 3000:3000 -e PORT=3000 booking-calendar` — сборка и запуск production-образа; порт берётся из `PORT` (по умолчанию 3000). На macOS CLI Docker может лежать в `/Applications/Docker.app/Contents/Resources/bin`.
 
 Прямые аналоги: `pnpm check`, `pnpm generate`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e`, `pnpm build`.
 
@@ -20,7 +21,8 @@
 
 - `packages/api-spec` — TypeSpec-контракт: health, типы событий, слоты, брони.
 - `packages/api-client` — SDK и Zod-схемы Hey API; `src/generated` генерируется, вручную не правится.
-- `apps/server` — Fastify, реализует контракт; in-memory хранилище создаётся в `buildApp` (`meetingTypes`, `bookings`), `now` инъектируется для тестов, расчёт слотов — в `src/slots.ts`; тесты проверяют ответы Zod-схемами из клиента.
+- `apps/server` — Fastify, реализует контракт; in-memory хранилище создаётся в `buildApp` (`meetingTypes`, `bookings`), `now` инъектируется для тестов, расчёт слотов — в `src/slots.ts`; в production раздаёт собранный `apps/web/dist` и SPA-fallback (кроме путей `/health`, `/meeting-types`, `/bookings`) с `WEB_ROOT`; тесты проверяют ответы Zod-схемами из клиента.
+- `Dockerfile`, `.dockerignore`, `render.yaml` — production-образ (порт из `PORT`, автозапуск) и Blueprint Render (Docker, free plan, health check `/health`); `opencode.json` — проектная конфигурация Render MCP без секретов, ключ берётся из `RENDER_API_KEY`; `.env.example` — шаблон переменных, `.env*` исключены из Git. Публичная ссылка и ограничение про сброс in-memory данных описаны в README.
 - `apps/web` — Vite + React + Mantine; маршруты `/`, `/booking`, `/booking/:typeId`, `/admin/meeting-types`, `/admin/bookings`. `src/api.ts` настраивает SDK на текущий origin, Vite проксирует `/health`, `/meeting-types` и `/bookings` на `:3000`. Форматирование даты и времени владельца — `src/format.ts`. UI-тесты (Vitest) лежат в `test/`, E2E (Playwright) — в `e2e/`, конфиг — `apps/web/playwright.config.ts`.
 - `tsp-output/` не коммитится и пересоздаётся через `pnpm generate`.
 

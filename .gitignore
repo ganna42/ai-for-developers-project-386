@@ -8,3 +8,7 @@ tsp-output/
 .DS_Store
 playwright-report/
 test-results/
+.env
+.env.*
+!.env.example
+opencode.local.json

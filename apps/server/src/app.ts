@@ -10,7 +10,10 @@ import {
   type ValidationDetail,
   type ValidationError,
 } from '@booking/api-client';
+import fastifyStatic from '@fastify/static';
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { extname } from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { bookingStartValidationError, intervalsOverlap, slotsForMeetingType } from './slots';
 
@@ -19,7 +22,14 @@ export type BuildAppOptions = {
   meetingTypes?: MeetingType[];
   bookings?: Booking[];
   now?: () => Date;
+  webRoot?: string;
 };
+
+const apiPrefixes = ['/health', '/meeting-types', '/bookings'];
+
+function isApiPath(path: string): boolean {
+  return apiPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
 
 type MeetingTypeParams = {
   id: string;
@@ -63,6 +73,28 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const meetingTypes = [...(options.meetingTypes ?? [])];
   const bookings = [...(options.bookings ?? [])];
   const now = options.now ?? (() => new Date());
+  const webRoot = options.webRoot;
+
+  if (webRoot && existsSync(webRoot)) {
+    app.register(fastifyStatic, { root: webRoot, wildcard: false });
+    app.setNotFoundHandler((request, reply) => {
+      const path = request.url.split('?')[0] ?? '/';
+      const isSpaRoute =
+        (request.method === 'GET' || request.method === 'HEAD') &&
+        !isApiPath(path) &&
+        extname(path) === '';
+
+      if (isSpaRoute) {
+        return reply.type('text/html').sendFile('index.html');
+      }
+
+      return reply.status(404).send({
+        statusCode: 404,
+        error: 'Not Found',
+        message: `Route ${request.method}:${request.url} not found`,
+      });
+    });
+  }
 
   app.get('/health', async (): Promise<HealthResponse> => ({ status: 'ok' }));
   app.get('/meeting-types', async (): Promise<MeetingType[]> => meetingTypes);

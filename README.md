@@ -69,11 +69,74 @@ mise daemons stop
 ```
 packages/api-spec     TypeSpec-контракт API: health, типы событий, слоты, брони
 packages/api-client   Сгенерированные SDK и Zod-схемы (src/generated не редактируется вручную)
-apps/server           Fastify API, ответ сверяется с контрактом в тесте
+apps/server           Fastify API и раздача собранного SPA, ответы сверяются с контрактом в тестах
 apps/web              Vite + React + Mantine, использует SDK через прокси
+Dockerfile            Многоступенчатая сборка образа приложения
+render.yaml           Blueprint сервиса Render (Docker, free plan)
+opencode.json         Проектная конфигурация MCP Render (без секретов)
 ```
 
 Внешнее поведение описано в `docs/specification.md`, словарь проекта — в `GLOSSARY.md`, принятые решения — в `docs/adr/`.
+
+## Запуск в Docker
+
+```bash
+docker build -t booking-calendar .
+docker run --rm -p 3000:3000 -e PORT=3000 booking-calendar
+```
+
+Порт задаётся переменной окружения `PORT` (по умолчанию 3000). В контейнере Fastify отдаёт и API (`/health`, `/meeting-types`, `/bookings`), и собранный SPA (`/`, `/booking`, `/admin/...`) на одном порту — внешние сервисы, база данных и прокси не нужны. Для проверки другого порта:
+
+```bash
+docker run --rm -p 8080:8080 -e PORT=8080 booking-calendar
+curl http://localhost:8080/health
+```
+
+## Деплой на Render
+
+Публичная ссылка: **TODO — добавить URL после деплоя**.
+
+Сервис описан в `render.yaml`: Docker-образ из `Dockerfile`, бесплатный план, health check `/health`, автодеплой из `main`. Render сам передаёт `PORT`, а контейнер автоматически запускает сервер через `CMD`.
+
+**Ограничение хранения данных.** Данные (типы событий и брони) хранятся в памяти процесса и **сбрасываются при перезапуске или редеплое контейнера**. На бесплатном плане Render сервис засыпает после 15 минут без запросов; первый запрос после паузы отвечает дольше обычного (холодный старт), а после него данные также пустые. Базы данных и постоянного хранилища нет.
+
+### Подключение Render MCP без секретов
+
+В проекте лежит `opencode.json` с remote MCP Render; ключ в него не записывается:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "render": {
+        "type": "remote",
+        "url": "https://mcp.render.com/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:RENDER_API_KEY}"
+        }
+      }
+    }
+  }
+}
+```
+
+Порядок подключения:
+
+1. Создайте API-ключ в Render Dashboard → Account Settings → API Keys.
+2. Добавьте его в окружение своей оболочки (не в файлы репозитория), например в `~/.zshrc`:
+   ```bash
+   export RENDER_API_KEY='rnd_...'
+   ```
+   Для локального запуска можно скопировать `.env.example` в `.env`, но `.env` исключён из Git.
+3. Перезапустите OpenCode, чтобы процесс увидел переменную окружения.
+4. Проверьте подключение:
+   ```bash
+   opencode mcp list   # render — connected
+   ```
+5. Выберите workspace Render в сессии агента и попросите выкатить сервис (или запустите деплой из `render.yaml` в Render Dashboard). При пуше в `main` Render пересобирает и перезапускает сервис автоматически.
+
+OAuth-вход `opencode mcp auth render` для OpenCode сейчас недоступен: Render не поддерживает динамическую регистрацию OAuth-клиентов. Токены и ключи в репозиторий не коммитятся; `.env`, `.env.*` (кроме `.env.example`) и локальные конфиги исключены в `.gitignore`.
 
 ## Git-хуки и коммиты
 

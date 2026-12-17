@@ -1,0 +1,15 @@
+.git
+.github
+.idea
+.agents
+node_modules
+dist
+coverage
+.vite
+tsp-output
+playwright-report
+test-results
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
