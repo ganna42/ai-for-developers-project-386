@@ -126,7 +126,8 @@ describe('admin meeting types page', () => {
           details: [
             {
               path: 'id',
-              message: 'id должен содержать от 1 до 64 символов: строчные латинские буквы, цифры и дефис',
+              message:
+                'id может содержать только строчные латинские буквы, цифры и дефис (от 1 до 64 символов)',
             },
           ],
         },
@@ -140,7 +141,7 @@ describe('admin meeting types page', () => {
     expect(await screen.findByText('Проверьте поля типа события')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'id должен содержать от 1 до 64 символов: строчные латинские буквы, цифры и дефис',
+        'id может содержать только строчные латинские буквы, цифры и дефис (от 1 до 64 символов)',
       ),
     ).toBeInTheDocument();
   });

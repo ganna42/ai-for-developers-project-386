@@ -129,7 +129,7 @@ export function AdminMeetingTypesPage() {
           <Stack gap="sm">
             <TextInput
               label="id"
-              description="Строчные латинские буквы, цифры и дефис"
+              description="Только строчные латинские буквы, цифры и дефис"
               value={formValues.id}
               onChange={(event) => updateField('id', event.currentTarget.value)}
               required

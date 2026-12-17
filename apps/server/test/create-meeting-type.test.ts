@@ -60,6 +60,22 @@ describe('POST /meeting-types', () => {
     });
   });
 
+  it('accepts ids with letters only and digits only', async () => {
+    const baseUrl = await startServer();
+
+    for (const id of ['consultation', '12345']) {
+      const response = await createMeetingType(baseUrl, {
+        id,
+        name: 'Разбор',
+        description: 'Подробная консультация',
+        durationMinutes: 60,
+      });
+
+      expect(response.status).toBe(201);
+      expect(zMeetingTypesCreateResponse.parse(await response.json()).id).toBe(id);
+    }
+  });
+
   it('adds the created meeting type to the list in creation order', async () => {
     const baseUrl = await startServer([existingMeetingType]);
 
