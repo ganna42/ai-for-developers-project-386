@@ -169,7 +169,7 @@ export function MeetingTypePage() {
       }
 
       if (error?.code === 'slot_taken' || response?.status === 409) {
-        setBookingError('Это время уже занято, выберите другой слот');
+        setBookingError(error?.message || 'Это время уже занято, выберите другой слот');
         setSelectedStart(undefined);
         setBookingState('idle');
         await refreshSlots(meetingType.id, keptDate);

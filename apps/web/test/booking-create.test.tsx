@@ -56,7 +56,10 @@ function mockApi(options: MockOptions = {}) {
       removeStart(body.start);
 
       if (options.conflict) {
-        return jsonResponse({ code: 'slot_taken', message: 'Это время уже занято' }, 409);
+        return jsonResponse(
+          { code: 'slot_taken', message: 'Это время уже занято, выберите другой слот' },
+          409,
+        );
       }
 
       return jsonResponse(
