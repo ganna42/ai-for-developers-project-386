@@ -94,7 +94,7 @@ curl http://localhost:8080/health
 
 ## Деплой на Render
 
-Публичная ссылка: **TODO — добавить URL после деплоя**.
+Публичная ссылка: **https://booking-calendar-s1yy.onrender.com** (проверка здоровья: https://booking-calendar-s1yy.onrender.com/health).
 
 Сервис описан в `render.yaml`: Docker-образ из `Dockerfile`, бесплатный план, health check `/health`, автодеплой из `main`. Render сам передаёт `PORT`, а контейнер автоматически запускает сервер через `CMD`.
 
