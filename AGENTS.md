@@ -30,7 +30,7 @@
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:` и т.д. Формат проверяет hk в `commit-msg`.
 - Коммиты реализации ссылаются на тикет: в теле коммита указывать `Refs #<номер>` (например, `Refs #20`).
-- После изменения спеки выполнить `pnpm generate` и закоммитить изменения в `packages/api-client/src/generated`.
+- После изменения спеки выполнить `pnpm generate` и закоммитить изменения в `packages/api-client/src/generated`. В CI после `mise run check` выполняется `git diff --exit-code -- packages/api-client/src/generated`, поэтому устаревшие сгенерированные артефакты роняют сборку.
 - Зависимости ставятся только через pnpm из корня; lock-файл коммитится. Это касается и `@playwright/test`.
 - Новые пакеты добавляются в `apps/*` или `packages/*` и подхватываются workspace-конфигурацией.
 - Рабочие часы и зона владельца — фиксированные константы: Пн–Пт, 09:00–18:00, `Europe/Moscow`. Окно записи — 14 календарных дней, старты на 15-минутной сетке, слот целиком помещается в рабочие часы. Брони занимают `[start, start + durationMinutes)`: пересечения запрещены, примыкание разрешено. Подробности — в `docs/specification.md` и `docs/adr/0001-working-hours-and-derived-slots.md`.

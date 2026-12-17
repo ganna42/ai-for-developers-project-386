@@ -159,7 +159,7 @@ Git-хуки настраивает [hk](https://hk.jdx.dev/), версия за
 - `apps/server/test/create-meeting-type.test.ts` — проверяет `POST /meeting-types`: `201` с созданным типом и его появление в списке, `409` `meeting_type_id_taken` для занятого `id`, `422` `validation_failed` с `details` для невалидного slug, пустых названия и описания и длительности вне 1–480; ответы валидируются Zod-схемами из клиента.
 - `apps/server/test/meeting-type-read.test.ts` — `GET /meeting-types/{id}`: `200` и `404` `meeting_type_not_found`.
 - `apps/server/test/meeting-type-slots.test.ts` — `GET /meeting-types/{id}/slots` с фиксированным «сейчас»: окно 14 дней, выходные, сетка 15 минут, слот целиком в рабочих часах, исключение занятых интервалов и примыкание, `404`.
-- `apps/server/test/booking-create.test.ts` — `POST /bookings`: `201` с UUID, `404`, `422` для старта вне правил, `409` при пересечении, примыкание и параллельные запросы на один слот.
+- `apps/server/test/booking-create.test.ts` — `POST /bookings`: `201` с UUID, `404`, `422` для старта вне правил, `409` при пересечении (включая частичное наложение встреч разной длительности), примыкание и параллельные запросы на один слот.
 - `apps/server/test/booking-upcoming.test.ts` — `GET /bookings/upcoming`: только `start >= now`, сортировка по возрастанию старта.
 - `apps/server/test/web.test.ts` — раздача собранного SPA на `/` и клиентских маршрутах, сохранение JSON-ответов API и `404` для отсутствующих статических файлов.
 - `apps/web/test/app.test.tsx` — рендерит приложение в jsdom, проверяет тексты главной страницы, переход по кнопке «Записаться» на `/booking`, список видов брони с названием, описанием и длительностью, пустое состояние «Пока нет видов брони» и обратную ссылку на главную.
@@ -169,6 +169,8 @@ Git-хуки настраивает [hk](https://hk.jdx.dev/), версия за
 - `apps/web/test/booking-create.test.tsx` — успешная бронь со сводкой, «Записаться ещё» и обработка конфликта `409` с обновлением слотов.
 - `apps/web/test/admin-bookings.test.tsx` — список предстоящих встреч и пустое состояние «Предстоящих встреч нет».
 - `apps/web/e2e/booking.spec.ts` — Playwright поднимает настоящие API и веб-приложение: владелец создаёт тип события, гость бронирует слот и видит сводку, владелец видит встречу на `/admin/bookings`. Перед первым запуском установите браузер: `pnpm exec playwright install chromium`. В CI шаг `playwright install --with-deps chromium` выполняется перед `mise run check`, который включает E2E.
+
+В CI после `mise run check` выполняется отдельная проверка `git diff --exit-code -- packages/api-client/src/generated`: если закоммиченные сгенерированные артефакты расходятся с результатом `pnpm generate`, сборка падает.
 
 ## Использование
 

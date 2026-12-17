@@ -122,6 +122,39 @@ describe('POST /bookings', () => {
     zBookingsCreateResponse.parse(await after.json());
   });
 
+  it('rejects partial overlaps between meetings of different durations', async () => {
+    const baseUrl = await startServer({
+      bookings: [
+        {
+          id: 'booking-short',
+          typeId: 'intro-call',
+          start: '2026-03-05T06:00:00.000Z',
+          end: '2026-03-05T06:30:00.000Z',
+        },
+        {
+          id: 'booking-long',
+          typeId: 'deep-dive',
+          start: '2026-03-05T09:00:00.000Z',
+          end: '2026-03-05T10:00:00.000Z',
+        },
+      ],
+    });
+
+    const overlappingCases = [
+      { typeId: 'deep-dive', start: '2026-03-05T06:15:00.000Z' },
+      { typeId: 'intro-call', start: '2026-03-05T09:45:00.000Z' },
+    ];
+
+    for (const body of overlappingCases) {
+      const response = await postBooking(baseUrl, body);
+
+      expect(response.status).toBe(409);
+      const conflict = zConflictError.parse(await response.json());
+      expect(conflict.code).toBe('slot_taken');
+      expect(conflict.message).toBe('Это время уже занято, выберите другой слот');
+    }
+  });
+
   it('responds with 404 and meeting_type_not_found for an unknown type', async () => {
     const baseUrl = await startServer();
 

@@ -13,4 +13,6 @@ jobs:
       - run: mise run install
       - run: pnpm exec playwright install --with-deps chromium
       - run: mise run check
+      - name: Check generated artifacts are up to date
+        run: git diff --exit-code -- packages/api-client/src/generated
       - run: hk validate
