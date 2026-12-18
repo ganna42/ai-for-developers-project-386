@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/ganna42/ai-for-developers-project-386/compare/v1.0.0...v1.1.0) (2026-12-17)
+
+
+### Features
+
+* add docker image and render deploy config ([03b3223](https://github.com/ganna42/ai-for-developers-project-386/commit/03b3223d7b2096dd854ebd4585ca4ebfcf42b8dc)), refs [#29](https://github.com/ganna42/ai-for-developers-project-386/issues/29)
+
+
+### Bug Fixes
+
+* clarify meeting type id validation wording ([023c2a3](https://github.com/ganna42/ai-for-developers-project-386/commit/023c2a36eab70209b6ec0be738d3937507085ec9)), refs [#29](https://github.com/ganna42/ai-for-developers-project-386/issues/29)
+* show server conflict message in booking UI ([947e9c2](https://github.com/ganna42/ai-for-developers-project-386/commit/947e9c2a83e8c32292d743fa002ecbda675874d8)), refs [#29](https://github.com/ganna42/ai-for-developers-project-386/issues/29)
+
 ## 1.0.0 (2026-12-16)
 
 
